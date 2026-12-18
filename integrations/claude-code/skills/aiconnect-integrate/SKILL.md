@@ -188,7 +188,7 @@ Read the project's `package.json`. If it depends on `openai`, `@anthropic-ai/sdk
    | `openai` | `new OpenAI(client.sdkOptions)` |
    | `@anthropic-ai/sdk` | `new Anthropic(client.sdkOptions)` |
    | `@google/genai` | `new GoogleGenAI({ apiKey: client.sdkOptions.apiKey, httpOptions: { fetch: client.fetch } })` |
-   | `@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google` | `createOpenAI({ apiKey: client.sdkOptions.apiKey, fetch: client.fetch })`, and the same two options for `createAnthropic` and `createGoogleGenerativeAI` |
+   | `@ai-sdk/openai`, `@ai-sdk/anthropic`, `@ai-sdk/google`, `@ai-sdk/xai` | `createOpenAI({ apiKey: client.sdkOptions.apiKey, fetch: client.fetch })`, and the same two options for `createAnthropic`, `createGoogleGenerativeAI` and `createXai` |
    | `@langchain/openai` | `new ChatOpenAI({ model, apiKey: client.sdkOptions.apiKey, configuration: client.sdkOptions })` |
    | `@llamaindex/openai` | `new OpenAI({ model, apiKey: client.sdkOptions.apiKey, additionalSessionOptions: client.sdkOptions })`, with the tool loop on `llm.chat` |
 

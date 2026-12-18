@@ -330,6 +330,7 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 import { GoogleGenAI } from '@google/genai';
 import { createOpenAI } from '@ai-sdk/openai';
+import { createXai } from '@ai-sdk/xai';
 import { ChatOpenAI } from '@langchain/openai';
 import { AiConnect } from '@tensorpass/aiconnect';
 
@@ -346,6 +347,9 @@ const gemini = new GoogleGenAI({ apiKey: aiconnect.sdkOptions.apiKey, httpOption
 
 // Vercel AI SDK, with createAnthropic and createGoogleGenerativeAI taking the same two options
 const provider = createOpenAI({ apiKey: aiconnect.sdkOptions.apiKey, fetch: aiconnect.fetch });
+
+// Grok, through xAI's provider for the Vercel AI SDK
+const xai = createXai({ apiKey: aiconnect.sdkOptions.apiKey, fetch: aiconnect.fetch });
 
 // LangChain
 const model = new ChatOpenAI({

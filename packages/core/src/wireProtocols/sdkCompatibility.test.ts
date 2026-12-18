@@ -7,6 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
+import { createXai } from '@ai-sdk/xai';
 import { ApiError, GoogleGenAI } from '@google/genai';
 import { ChatOpenAI } from '@langchain/openai';
 import { generateText, jsonSchema, Output, stepCountIs, streamText, tool } from 'ai';
@@ -356,6 +357,35 @@ test('the Vercel AI SDK streams through its Anthropic and Google providers', asy
   assert.equal((await claude.usage).outputTokens, 5);
   const gemini = streamText({ model: google('gemini-anything'), prompt: 'Hi' });
   assert.equal(await gemini.text, 'From Gemini');
+});
+
+// The provider of Grok's models speaks the Responses protocol, with ids and fields of its own.
+test('the Vercel AI SDK streams its tool loop through the xAI provider, after an earlier answer', async () => {
+  const wallet = scriptedWallet(toolReply(weatherCall), textReply('It is sunny in Paris'));
+  const xai = createXai({ apiKey: 'aiwallet', fetch: wallet.fetch });
+  const weather = tool({
+    description: 'Weather of a city',
+    inputSchema: jsonSchema<{ city: string }>(WEATHER_SCHEMA),
+    execute: async ({ city }) => `22 degrees in ${city}`,
+  });
+  const messages = [
+    { role: 'user' as const, content: 'Hi' },
+    { role: 'assistant' as const, content: 'Hello!' },
+    { role: 'user' as const, content: 'Weather in Paris?' },
+  ];
+  const result = streamText({
+    model: xai('grok-anything'), messages, tools: { weather }, stopWhen: stepCountIs(3), maxRetries: 0,
+  });
+  assert.equal(await result.text, 'It is sunny in Paris');
+  // The SDK adds up the usage of both steps.
+  assert.equal((await result.usage).outputTokens, 10);
+  assert.deepEqual(wallet.requests[0].messages, messages);
+  assert.deepEqual(wallet.requests[0].tools, [
+    { name: 'weather', description: 'Weather of a city', inputSchema: WEATHER_SCHEMA },
+  ]);
+  assert.deepEqual(wallet.requests[1].messages.at(-1), {
+    role: 'tool', toolCallId: 'call_1', name: 'weather', content: '22 degrees in Paris',
+  });
 });
 
 test('LangChain binds tools to ChatOpenAI', async () => {

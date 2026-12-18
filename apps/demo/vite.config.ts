@@ -10,6 +10,7 @@ const LAZY_SDKS = [
   '@google/genai',
   'ai',
   '@ai-sdk/openai',
+  '@ai-sdk/xai',
   '@langchain/openai',
   '@langchain/core/messages',
   '@llamaindex/openai',
